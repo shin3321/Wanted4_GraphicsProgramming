@@ -3,6 +3,8 @@
 #include <string>
 #include <stdint.h>
 
+#include "Core/Win32Window.h"
+
 //콜백 함수
 //창 메시지 처리할 때 사용
 
@@ -19,55 +21,29 @@ int main()
 
 	//운영체제에 창을 등록할 때 사용할 클래스 이름 - 유일해야 함
 	std::wstring className = L"Craft Engine Window";
+	std::wstring title = L"Craft Engine";
 
 	//창 생성에 필요한 정보(구조체) 채우기
 	//원하는 프로그램 넣으면 운영체제가 포인터를 구해서 줌
 	HINSTANCE hInstance = GetModuleHandle(nullptr);
-	WNDCLASS wc = { };
-
-	//lp = long pointer, ,fn = function, 
-	wc.lpfnWndProc = WindowProc;
-
-	//프로그램 포인터
-	//previnstance - 지금은 안 씀
-	wc.hInstance = hInstance;
-	wc.lpszClassName = className.c_str();
-	std::wstring title = L"Craft Engine";
-
+	
 	// 창 크기
 	uint32_t width = 1280;
 	uint32_t height = 800;
 
-
-	// 클래스 등록 - 실패할 수도 있음
-	if (!RegisterClass(&wc))
-	{
-		return 0;
-	}
-
-	//창 객체 생성
-	HWND hwnd = CreateWindow(
-		className.c_str(),              // Window class
-		title.c_str(),					// Window text
-		WS_OVERLAPPEDWINDOW,            // Window style
-
-		CW_USEDEFAULT, CW_USEDEFAULT,   // 위치
-		width, height,                  // 크기
-
-		nullptr,						// Parent window    
-		nullptr,						// Menu
-		hInstance,						// Instance handle
-		nullptr							// Additional application data
+	//창 생성
+	Craft::Win32Window window(
+		width, height,
+		hInstance,
+		WindowProc
 	);
 
-	//창 생성 실패
-	if (hwnd == nullptr)
+	//초기화
+	if (!window.Initilalize())
 	{
 		return 0;
 	}
 
-	//창 보이기 설정
-	ShowWindow(hwnd, SW_SHOW);
 
 	// 창에서 발생하는 메시지 처리 루프
 	//GetMessage - 동기 방식(blocking)
